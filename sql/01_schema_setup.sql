@@ -39,9 +39,9 @@ CREATE TABLE fact_audit_exceptions (
     agy_id     TEXT,
     anomaly_code  TEXT,
     severity      TEXT,
-    is_blocking   INTEGER NOT NULL DEFAULT 1,
     description   TEXT,
-    detected_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    detected_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_blocking   INTEGER NOT NULL DEFAULT 1
 );
 
 -- UK 2026/27 employer rates, weekly pay period
