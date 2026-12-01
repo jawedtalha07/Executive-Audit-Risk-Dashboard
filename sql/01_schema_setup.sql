@@ -2,6 +2,7 @@ DROP TABLE IF EXISTS stg_cntrs;
 DROP TABLE IF EXISTS stg_agys;
 DROP TABLE IF EXISTS stg_timesheets;
 DROP TABLE IF EXISTS fact_audit_exceptions;
+DROP TABLE IF EXISTS ref_statutory_rates;
 
 
 CREATE TABLE stg_cntrs (
@@ -38,7 +39,26 @@ CREATE TABLE fact_audit_exceptions (
     agy_id     TEXT,
     anomaly_code  TEXT,
     severity      TEXT,
-
+    is_blocking   INTEGER NOT NULL DEFAULT 1,
     description   TEXT,
     detected_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- UK 2026/27 employer rates, weekly pay period
+CREATE TABLE ref_statutory_rates (
+    tax_year                      TEXT PRIMARY KEY,
+    national_minimum_wage         REAL,
+    employer_ni_rate              REAL,
+    employer_ni_weekly_threshold  REAL,
+    apprenticeship_levy_rate      REAL,
+    pension_employer_rate         REAL,
+    pension_qe_weekly_lower       REAL,
+    pension_qe_weekly_upper       REAL,
+    holiday_accrual_rate          REAL,
+    wtd_max_avg_weekly_hours      REAL,
+    wtd_reference_weeks           INTEGER,
+    max_plausible_weekly_hours    REAL
+);
+
+INSERT INTO ref_statutory_rates VALUES
+    ('2026/27', 12.71, 0.15, 96.0, 0.005, 0.03, 120.0, 967.0, 0.1207, 48.0, 17, 84.0);

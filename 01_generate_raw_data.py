@@ -4,11 +4,12 @@
 ## make bad rows for sql to check
 import os
 from datetime import date, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-DATA_DIR = "data"
+DATA_DIR = Path(__file__).resolve().parent / "data"
 SEED = 42
 
 N_CNTRS = 120
@@ -61,7 +62,7 @@ def make_agys():
     })
 
 
-def make_timesheets(cntrs, agys,rng):
+def make_timesheets(cntrs, rng):
     pay_by_cntr = dict(zip(cntrs["cntr_id"],
                                  cntrs["standard_hour_pay"]))
     agy_by_cntrs = dict(zip(cntrs["cntr_id"],
@@ -106,9 +107,10 @@ def make_timesheets(cntrs, agys,rng):
 def add_bad_row(ts):
     """breaking few rows so that audit can catch them"""
     # bill rate or below the pay rate so the agency loses money
-    safe_indices = [i for i in [20,85,210] if i < len(ts)]
-    for idx in safe_indices:
-        ts.loc[idx, "bill_rate"] = ts.loc[idx, "pay_rate"]-5.00
+    for idx in [i for i in [20, 85] if i < len(ts)]:
+        ts.loc[idx, "bill_rate"] = ts.loc[idx, "pay_rate"] - 5.00
+    if 210 < len(ts):
+        ts.loc[210, "bill_rate"] = ts.loc[210, "pay_rate"]
 
     # one contractor who logs 56 hrs every week they appear
     if "CNT1005" in ts["cntr_id"].values:
@@ -128,11 +130,11 @@ def main():
 
     cntrs = make_cntrs(rng)
     agys = make_agys()
-    timesheets = add_bad_row(make_timesheets(cntrs, agys,rng))
+    timesheets = add_bad_row(make_timesheets(cntrs, rng))
 
-    cntrs.to_csv(f"{DATA_DIR}/dim_contractor_raw.csv", index=False)
-    agys.to_csv(f"{DATA_DIR}/dim_agency_raw.csv", index=False)
-    timesheets.to_csv(f"{DATA_DIR}/raw_timesheets.csv", index=False)
+    cntrs.to_csv(DATA_DIR / "dim_contractor_raw.csv", index=False)
+    agys.to_csv(DATA_DIR / "dim_agency_raw.csv", index=False)
+    timesheets.to_csv(DATA_DIR / "raw_timesheets.csv", index=False)
 
     print(f"Wrote {len(cntrs)} cntrs, {len(agys)} agys "
           f"and {len(timesheets)} timesheets to {DATA_DIR}/")
