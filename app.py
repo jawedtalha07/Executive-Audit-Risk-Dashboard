@@ -66,7 +66,7 @@ with tab_kpi:
     st.subheader("Executive KPI & Agency Performance")
     st.caption("Published Tableau Public workbook. It shows the data last uploaded to Tableau, "
                "not the local database.")
-    tableau_url_1 = "https://public.tableau.com/views/ExecutiveKPIAgencyPerformanceSummary/ExecutiveKPIAgencyPerformanceSummary?:showVizHome=no&:embed=true"
+    tableau_url_1 = "https://public.tableau.com/views/OperationalComplianceExceptions/ExecutiveKPIAgencyPerformanceSummary?:showVizHome=no&:embed=true"
 
     components.html(f'''
         <iframe src="{tableau_url_1}"
